@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HelloKitty | Cute Store</title>
+    <!-- Google Fonts: Quicksand -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <!-- Line Awesome -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Line Awesome -->
+    <link rel="stylesheet"
+        href="https://maxst.icons8.com/vue-static/landings/line-awesome/line-awesome/1.3.0/css/line-awesome.min.css">
+    <!-- Stripe -->
+    <script src="https://js.stripe.com/v3/"></script>
+</head>
+
+<body>
+    <!-- Top Bar: Logo & Profile -->
+    <div class="container top-bar">
+        <a href="{{ url_for('customer.home') }}" class="brand-badge" style="text-decoration: none;">
+            <i class="las la-heart" style="color: var(--hk-pink-dark); font-size: 1.5rem;"></i> HelloKitty
+        </a>
+
+        {% if current_user.is_authenticated %}
+        <div style="display: flex; gap: 10px;">
+            <a href="{{ url_for('customer.profile') }}" class="btn btn-sm btn-outline" style="border-radius: 20px;">
+                <i class="las la-user"></i> {{ current_user.full_name.split()[0] }}
+            </a>
+            {% if current_user.is_admin %}
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-sm btn-primary">Admin</a>
+            {% endif %}
+            <a href="{{ url_for('auth.logout') }}" class="btn btn-sm" style="color: var(--hk-text); opacity: 0.6;"><i
+                    class="las la-sign-out-alt"></i></a>
+        </div>
+        {% else %}
+        <a href="{{ url_for('auth.login') }}" class="btn btn-sm btn-primary">Login</a>
+        {% endif %}
+    </div>
+
+    <!-- Flashed Messages -->
+    <div class="container mt-2">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }}"
+            style="background: white; padding: 15px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); margin-bottom: 20px; border-left: 5px solid var(--hk-pink-dark); color: var(--hk-text);">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Content -->
+    <main style="min-height: 70vh;">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Floating Dock Navigation -->
+    <div class="dock-container">
+        <div class="dock">
+            <a href="{{ url_for('customer.home') }}"
+                class="dock-item {{ 'active' if request.endpoint == 'customer.home' }}">
+                <i class="las la-home"></i>
+                <span>Home</span>
+            </a>
+
+            <a href="{{ url_for('customer.products') }}"
+                class="dock-item {{ 'active' if request.endpoint == 'customer.products' }}">
+                <i class="las la-store-alt"></i>
+                <span>Shop</span>
+            </a>
+
+            <a href="{{ url_for('customer.cart') }}"
+                class="dock-item {{ 'active' if request.endpoint == 'customer.cart' }}">
+                <i class="las la-shopping-bag"></i>
+                <span>Cart</span>
+                {% if session.get('cart') %}
+                <div class="dock-badge">{{ session.get('cart')|length }}</div>
+                {% endif %}
+            </a>
+
+            <a href="{{ url_for('customer.profile') }}"
+                class="dock-item {{ 'active' if request.endpoint == 'customer.profile' }}">
+                <i class="las la-user-circle"></i>
+                <span>Me</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Minimal Footer (Hidden behind dock mostly) -->
+    <footer style="text-align: center; padding: 40px 0 100px; color: #aaa; font-size: 0.8rem;">
+        <p>Made with <i class="las la-heart" style="color: var(--hk-red);"></i> by "Vikas (kallu)"</p>
+    </footer>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Simple Mobile Menu Toggle
+        const mobileBtn = document.querySelector('.mobile-menu-btn');
+        if (mobileBtn) {
+            mobileBtn.addEventListener('click', () => {
+                document.querySelector('.nav-links').classList.toggle('show');
+            });
+        }
+
+        // Alert Close
+        document.querySelectorAll('.close-alert').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.target.closest('.alert').style.display = 'none';
+            });
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container" style="margin-top: 40px; margin-bottom: 80px;">
+    {% if not checkout_session_id %}
+
+    <div style="max-width: 500px; margin: 0 auto; text-align: center;">
+        <h2 style="margin-bottom: 30px;">Almost Yours! <i class="las la-shipping-fast"
+                style="color: var(--hk-red);"></i></h2>
+
+        <div
+            style="background: white; padding: 40px; border-radius: 30px; box-shadow: var(--shadow-pop); text-align: left;">
+            <form action="{{ url_for('customer.checkout') }}" method="POST">
+                <h4 style="margin-bottom: 15px;">Where should we send it?</h4>
+                <div class="input-group" style="margin-bottom: 25px;">
+                    <textarea name="address" rows="3" required placeholder="Enter your full address..."
+                        style="resize: none;"></textarea>
+                </div>
+
+                <div
+                    style="background: var(--hk-pink-light); padding: 20px; border-radius: 20px; margin-bottom: 25px; display: flex; justify-content: space-between; font-weight: 700;">
+                    <span>Total to Pay</span>
+                    <span style="color: var(--hk-red);">₹{{ total_amount }}</span>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 15px; font-size: 1.1rem;">
+                    Pay with Stripe <i class="las la-lock"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    {% else %}
+    <!-- Stripe Redirection -->
+    <div class="text-center" style="padding: 100px;">
+        <div style="font-size: 4rem; margin-bottom: 20px;">🐱</div>
+        <h3 style="margin-bottom: 10px;">Connecting to Stripe...</h3>
+        <p style="color: #999;">Please wait while we secure your payment.</p>
+    </div>
+    <script type="text/javascript">
+        var stripe = Stripe('{{ stripe_public_key }}');
+        stripe.redirectToCheckout({
+            sessionId: '{{ checkout_session_id }}'
+        }).then(function (result) {
+            console.error(result.error.message);
+        });
+    </script>
+    {% endif %}
+</div>
+{% endblock %}

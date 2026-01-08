@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Floating Blob Hero -->
+<section style="text-align: center; padding: 100px 0 60px;">
+    <div class="container">
+        <div style="position: relative; display: inline-block;">
+            <!-- Animated Background Blob -->
+            <div style="
+                position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+                width: 350px; height: 350px; background: rgba(255, 255, 255, 0.6);
+                border-radius: 50%; filter: blur(60px); z-index: -1;">
+            </div>
+
+            <div class="hero-float">
+                <h1
+                    style="font-size: 5rem; font-weight: 800; color: var(--hk-red); margin: 0; text-shadow: 2px 5px 0px rgba(255,255,255,0.8);">
+                    Hello<span style="color: var(--hk-text);">Kitty</span>
+                </h1>
+                <p style="font-size: 1.4rem; color: var(--hk-text); margin-top: 10px; font-weight: 600;">
+                    Sticker World & Cute Things
+                </p>
+
+                <a href="{{ url_for('customer.products') }}" class="btn btn-primary"
+                    style="margin-top: 30px; font-size: 1.2rem; padding: 15px 40px;">
+                    Enter World <i class="las la-star"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Sticker Categories -->
+<section class="container" style="margin-bottom: 60px;">
+    <div
+        style="display: flex; gap: 15px; overflow-x: auto; padding-bottom: 20px; justify-content: center; flex-wrap: wrap;">
+        {% for cat in categories %}
+        <a href="{{ url_for('customer.products', category=cat) }}" style="
+            background: white; padding: 10px 25px; border-radius: 30px;
+            font-weight: 700; color: var(--hk-text); box-shadow: var(--shadow-soft);
+            transition: 0.3s;
+        " onmouseover="this.style.background='var(--hk-yellow)'; this.style.color='white'; this.style.transform='scale(1.1) rotate(-2deg)';"
+            onmouseout="this.style.background='white'; this.style.color='var(--hk-text)'; this.style.transform='scale(1) rotate(0deg)';">
+            {{ cat }}
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Sticker Products Grid -->
+<section class="container">
+    <div style="text-align: center; margin-bottom: 40px;">
+        <h2 style="font-size: 2rem;">New Stickers & Stuff</h2>
+        <div style="width: 50px; height: 5px; background: var(--hk-red); margin: 10px auto; border-radius: 10px;"></div>
+    </div>
+
+    <div class="products-grid">
+        {% for product in featured_products %}
+        <div class="sticker-card"
+            onclick="window.location.href='{{ url_for('customer.product_detail', product_id=product.id) }}'">
+            <div class="sticker-img-container">
+                <img src="{{ product.image_url }}" class="sticker-img" alt="{{ product.name }}">
+            </div>
+            <div class="sticker-details">
+                <h3 style="font-size: 1.1rem; margin: 0 0 5px;">{{ product.name }}</h3>
+                <div class="price-tag">₹{{ product.price }}</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div style="text-align: center; margin-top: 60px;">
+        <a href="{{ url_for('customer.products') }}" class="btn btn-outline" style="background: white;">
+            View All Collection
+        </a>
+    </div>
+</section>
+
+<!-- Stats/Features Section -->
+<section style="background: white; padding: 100px 0; border-top: 1px solid #f0f0f0;">
+    <div class="container">
+        <div style="display: flex; justify-content: space-around; flex-wrap: wrap; gap: 40px; text-align: center;">
+            <div style="flex: 1; min-width: 250px;">
+                <i class="las la-certificate"
+                    style="font-size: 3.5rem; color: var(--primary); margin-bottom: 20px;"></i>
+                <h3 style="font-size: 1.5rem; color: var(--secondary); margin-bottom: 10px;">Official Merch</h3>
+                <p style="color: var(--text-muted);">100% Authentic Sanrio.</p>
+            </div>
+            <div style="flex: 1; min-width: 250px;">
+                <i class="las la-rocket" style="font-size: 3.5rem; color: var(--primary); margin-bottom: 20px;"></i>
+                <h3 style="font-size: 1.5rem; color: var(--secondary); margin-bottom: 10px;">Super Fast</h3>
+                <p style="color: var(--text-muted);">Cuteness delivered instantly.</p>
+            </div>
+            <div style="flex: 1; min-width: 250px;">
+                <i class="las la-crown" style="font-size: 3.5rem; color: var(--primary); margin-bottom: 20px;"></i>
+                <h3 style="font-size: 1.5rem; color: var(--secondary); margin-bottom: 10px;">Premium Quality</h3>
+                <p style="color: var(--text-muted);">Only the best for you.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

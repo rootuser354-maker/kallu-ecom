@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container" style="margin-top: 60px; margin-bottom: 60px;">
+    <div
+        style="display: flex; gap: 50px; flex-wrap: wrap; background: white; padding: 40px; border-radius: 30px; box-shadow: var(--shadow-pop);">
+        <!-- Image -->
+        <div style="flex: 1; min-width: 300px;">
+            <div style="border-radius: 20px; overflow: hidden; border: 2px solid var(--hk-pink-light); padding: 10px;">
+                <img src="{{ product.image_url }}" alt="{{ product.name }}"
+                    style="width: 100%; border-radius: 15px; aspect-ratio: 1/1; object-fit: contain;">
+            </div>
+        </div>
+
+        <!-- Details -->
+        <div style="flex: 1; min-width: 300px; display: flex; flex-direction: column; justify-content: center;">
+            <span
+                style="color: var(--hk-pink-dark); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; font-size: 0.9rem;">
+                {{ product.category }}
+            </span>
+            <h1 style="font-size: 2.5rem; margin: 10px 0; color: var(--hk-text); line-height: 1.2;">{{ product.name }}
+            </h1>
+            <p style="font-size: 2rem; color: var(--hk-pink-dark); font-weight: 800;">₹{{ product.price }}</p>
+
+            {% if product.brand %}
+            <p style="font-size: 1rem; color: #999; margin-top: -10px; margin-bottom: 20px;">Brand: {{ product.brand }}
+            </p>
+            {% endif %}
+
+            <div
+                style="background: var(--hk-pink-light); padding: 20px; border-radius: 20px; margin-bottom: 30px; color: var(--hk-text);">
+                {{ product.description or 'No description available for this cute product.' }}
+            </div>
+
+            <form action="{{ url_for('customer.add_to_cart', product_id=product.id) }}" method="POST"
+                style="display: flex; gap: 15px; margin-top: 10px;">
+                <div
+                    style="background: #f0f0f0; border-radius: 50px; padding: 5px 15px; display: flex; align-items: center;">
+                    <span style="font-size: 0.8rem; font-weight: 700; margin-right: 10px; color: #777;">QTY</span>
+                    <input type="number" name="quantity" value="1" min="1" max="{{ product.stock_quantity }}"
+                        style="width: 50px; border: none; background: transparent; text-align: center; font-size: 1.2rem; font-weight: 700;">
+                </div>
+
+                <button type="submit" class="btn btn-primary"
+                    style="flex: 1; border-radius: 50px; font-size: 1.1rem; padding: 15px;">
+                    Add to Bag <i class="las la-shopping-bag"></i>
+                </button>
+            </form>
+
+            {% if product.stock_quantity < 10 %} <p
+                style="margin-top: 15px; color: #ffbc00; font-weight: 700; font-size: 0.9rem;">
+                <i class="las la-fire"></i> Hurry! Only {{ product.stock_quantity }} left!
+                </p>
+                {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

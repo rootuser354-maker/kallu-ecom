@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container" style="margin-top: 40px; margin-bottom: 60px;">
+
+    <!-- Header & Nav -->
+    <div style="display: flex; gap: 15px; margin-bottom: 40px; align-items: center; flex-wrap: wrap;">
+        <h1 style="margin-right: auto; font-size: 2.5rem;">Admin Dashboard</h1>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-primary">Overview</a>
+        <a href="{{ url_for('admin.inventory') }}" class="btn btn-outline">Products</a>
+        <a href="{{ url_for('admin.orders') }}" class="btn btn-outline">Orders</a>
+        <a href="{{ url_for('admin.users') }}" class="btn btn-outline">Users</a>
+    </div>
+
+    <!-- Stats -->
+    <div
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; margin-bottom: 50px;">
+        <div
+            style="background: white; padding: 30px; border-radius: 25px; box-shadow: var(--shadow-soft); display: flex; align-items: center; gap: 20px;">
+            <div
+                style="background: var(--hk-pink-light); width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; color: var(--hk-pink-dark);">
+                <i class="las la-shopping-bag"></i>
+            </div>
+            <div>
+                <h3 style="color: #999; font-size: 0.9rem; text-transform: uppercase; margin-bottom: 5px;">Total Orders
+                </h3>
+                <div style="font-size: 2.5rem; font-weight: 800; color: var(--hk-text);">{{ stats.orders }}</div>
+            </div>
+        </div>
+
+        <div
+            style="background: white; padding: 30px; border-radius: 25px; box-shadow: var(--shadow-soft); display: flex; align-items: center; gap: 20px;">
+            <div
+                style="background: #e0f7fa; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; color: #00bcd4;">
+                <i class="las la-cubes"></i>
+            </div>
+            <div>
+                <h3 style="color: #999; font-size: 0.9rem; text-transform: uppercase; margin-bottom: 5px;">Total
+                    Products</h3>
+                <div style="font-size: 2.5rem; font-weight: 800; color: var(--hk-text);">{{ stats.products }}</div>
+            </div>
+        </div>
+
+        <div
+            style="background: white; padding: 30px; border-radius: 25px; box-shadow: var(--shadow-soft); display: flex; align-items: center; gap: 20px;">
+            <div
+                style="background: #fff3e0; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; color: #ff9800;">
+                <i class="las la-users"></i>
+            </div>
+            <div>
+                <h3 style="color: #999; font-size: 0.9rem; text-transform: uppercase; margin-bottom: 5px;">Total Users
+                </h3>
+                <div style="font-size: 2.5rem; font-weight: 800; color: var(--hk-text);">{{ stats.users }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Orders (Card Layout) -->
+    <div class="section-header" style="text-align: left; margin-bottom: 30px;">
+        <h2>Recent Orders</h2>
+        <p style="opacity: 0.7;">Latest activity from customers</p>
+    </div>
+
+    {% if recent_orders %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 25px;">
+        {% for order in recent_orders %}
+        <div style="background: white; padding: 25px; border-radius: 25px; box-shadow: var(--shadow-soft); position: relative; border: 2px solid transparent; transition: 0.3s;"
+            onmouseover="this.style.transform='translateY(-5px)'; this.style.borderColor='var(--hk-pink-light)';"
+            onmouseout="this.style.transform='translateY(0)'; this.style.borderColor='transparent';">
+
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+                <div>
+                    <div style="font-size: 0.9rem; color: #999; font-weight: 700;">ORDER #{{ order.id }}</div>
+                    <div style="font-size: 1.2rem; font-weight: 800; color: var(--hk-text); margin-top: 5px;">user_{{
+                        order.user_id }}</div>
+                </div>
+                <span style="
+                    padding: 6px 15px; border-radius: 20px; font-size: 0.8rem; font-weight: 800;
+                    background: {{ '#d4edda' if order.payment_status == 'paid' else '#fff3cd' }};
+                    color: {{ '#155724' if order.payment_status == 'paid' else '#856404' }};
+                ">
+                    {{ order.payment_status|upper }}
+                </span>
+            </div>
+
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f0f0f0; padding-top: 15px;">
+                <div>
+                    <div style="font-size: 0.8rem; color: #999;">Date</div>
+                    <div style="font-weight: 600;">{{ order.created_at.strftime('%d %b, %Y') }}</div>
+                </div>
+                <div style="text-align: right;">
+                    <div style="font-size: 0.8rem; color: #999;">Total</div>
+                    <div style="font-size: 1.4rem; font-weight: 800; color: var(--hk-pink-dark);">₹{{ order.total_amount
+                        }}</div>
+                </div>
+            </div>
+
+            <!-- Action Button (Optional) -->
+            <!-- <div style="margin-top: 15px;">
+                <button class="btn btn-sm btn-outline" style="width: 100%;">View Details</button>
+            </div> -->
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div
+        style="text-align: center; padding: 50px; background: white; border-radius: 20px; box-shadow: var(--shadow-soft);">
+        <h3>No recent orders</h3>
+        <p style="color: #999;">New orders will pop up here.</p>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

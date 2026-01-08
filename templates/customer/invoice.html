@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice #{{ order.id }} - Easy Shop Store</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        }
+
+        .invoice-container {
+            background: #fff;
+            max-width: 800px;
+            margin: 30px auto;
+            padding: 40px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
+            border-radius: 8px;
+        }
+
+        .invoice-header {
+            border-bottom: 2px solid #00AEEF;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+        }
+
+        .invoice-logo {
+            font-size: 24px;
+            font-weight: 800;
+            color: #000;
+            text-decoration: none;
+        }
+
+        .invoice-logo span {
+            color: #00AEEF;
+        }
+
+        .table thead th {
+            border-bottom: 2px solid #dee2e6;
+            color: #555;
+        }
+
+        .invoice-footer {
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            text-align: center;
+            color: #777;
+            font-size: 14px;
+        }
+
+        @media print {
+            body {
+                background: #fff;
+            }
+
+            .invoice-container {
+                box-shadow: none;
+                margin: 0;
+                padding: 0;
+                max-width: 100%;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="invoice-container">
+            <!-- Actions -->
+            <div class="d-flex justify-content-end mb-4 no-print">
+                <button onclick="window.print()" class="btn btn-outline-secondary btn-sm me-2">Print</button>
+                <a href="{{ url_for('customer.profile') }}" class="btn btn-primary btn-sm">Back to Orders</a>
+            </div>
+
+            <!-- Header -->
+            <div class="row invoice-header align-items-center">
+                <div class="col-6">
+                    <a href="#" class="invoice-logo">Easy Shop<span>Store</span></a>
+                    <div class="mt-2 small text-muted">
+                        Cyber City, Hyderabad, 500081<br>
+                        support@Easy Shop-store.com
+                    </div>
+                </div>
+                <div class="col-6 text-end">
+                    <h2 class="fw-bold mb-1">INVOICE</h2>
+                    <div class="text-muted">#INV-{{ order.id|string|zfill(5) }}</div>
+                    <div class="small mt-1">Date: {{ order.created_at.strftime('%d %b, %Y') }}</div>
+                </div>
+            </div>
+
+            <!-- Info -->
+            <div class="row mb-5">
+                <div class="col-6">
+                    <h6 class="fw-bold text-uppercase text-muted small">Bill To:</h6>
+                    <h5 class="fw-bold mb-1">{{ order.user.full_name }}</h5>
+                    <div class="text-muted small">
+                        {{ order.user.email }}<br>
+                        {{ order.user.phone or '' }}
+                    </div>
+                    {% if order.shipping_address %}
+                    <div class="text-muted small mt-2">
+                        <strong>Address:</strong><br>
+                        {{ order.shipping_address }}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="col-6 text-end">
+                    <h6 class="fw-bold text-uppercase text-muted small">Payment Details:</h6>
+                    <div class="text-muted small">
+                        Status: <span
+                            class="badge bg-success bg-opacity-10 text-success border border-success">PAID</span><br>
+                        Method: Card (Stripe)<br>
+                        Txn ID: {{ order.stripe_payment_intent_id or 'N/A' }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Items -->
+            <div class="table-responsive mb-4">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th style="width: 50%">Description</th>
+                            <th class="text-end">Details</th>
+                            <th class="text-end">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if order.order_items and order.order_items.get('rental') %}
+                        {% set rental = order.order_items['rental'] %}
+                        <tr>
+                            <td>
+                                <strong>Bicycle Rental: {{ rental.bike_name }}</strong>
+                            </td>
+                            <td class="text-end">{{ rental.days }} Days</td>
+                            <td class="text-end">₹{{ rental.price }}</td>
+                        </tr>
+                        {% endif %}
+
+                        {% if order.order_items and order.order_items.get('accessories') %}
+                        {% for acc in order.order_items['accessories'] %}
+                        <tr>
+                            <td>
+                                <span class="text-muted">Accessory:</span> {{ acc.name }}
+                            </td>
+                            <td class="text-end">1</td>
+                            <td class="text-end">₹{{ acc.price }}</td>
+                        </tr>
+                        {% endfor %}
+                        {% endif %}
+
+                        <!-- Fallback for old orders without order_items -->
+                        {% if not order.order_items %}
+                        <tr>
+                            <td colspan="2">Bicycle Rental Service (Standard)</td>
+                            <td class="text-end">₹{{ order.total_amount }}</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                    <tfoot class="table-light">
+                        <tr>
+                            <td colspan="2" class="text-end fw-bold">Total</td>
+                            <td class="text-end fw-bold text-primary fs-5">₹{{ order.total_amount }}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <!-- Footer -->
+            <div class="invoice-footer">
+                <p class="mb-1">Thank you for choosing Easy Shop store</p>
+                <p>For support, please call +91-99999-99999</p>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

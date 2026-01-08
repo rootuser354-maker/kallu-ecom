@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Header -->
+    <div class="row mb-5 align-items-center">
+        <div class="col-md-6">
+            <h2 class="fw-bold">Select a cycle on rent</h2>
+            <div class="misc-line" style="width: 50px; height: 3px; background-color: #00AEEF;"></div>
+        </div>
+        <div class="col-md-6 text-md-end mt-3 mt-md-0">
+            <div class="btn-group" role="group">
+                <a href="{{ url_for('customer.profile') }}"
+                    class="btn btn-outline-secondary rounded-pill me-2 {{ 'active' if not request.args.get('category') else '' }}">All</a>
+                <a href="{{ url_for('customer.profile', category='MTB') }}"
+                    class="btn btn-outline-secondary rounded-pill me-2 {{ 'active' if request.args.get('category') == 'MTB' else '' }}">MTB</a>
+                <a href="{{ url_for('customer.profile', category='Hybrid') }}"
+                    class="btn btn-outline-secondary rounded-pill me-2 {{ 'active' if request.args.get('category') == 'Hybrid' else '' }}">Hybrid</a>
+                <a href="{{ url_for('customer.profile', category='Kids') }}"
+                    class="btn btn-outline-secondary rounded-pill {{ 'active' if request.args.get('category') == 'Kids' else '' }}">Kids</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="row justify-content-end mb-4">
+        <div class="col-md-4">
+            <form action="{{ url_for('customer.profile') }}" method="get">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search"></i></span>
+                    <input type="text" name="q" class="form-control border-start-0 ps-0"
+                        placeholder="Search by cycle name..." value="{{ request.args.get('q', '') }}">
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Listing -->
+    <div class="row g-4">
+        {% for bike in bicycles %}
+        <div class="col-md-4">
+            <!-- Add 'booked-card' class for styling if needed -->
+            <div class="custom-card cycle-card h-100 position-relative {% if bike.availability_status == 'booked' %}bg-light border{% endif %}"
+                style="{% if bike.availability_status == 'booked' %}opacity: 0.9;{% endif %}">
+
+                {% if bike.availability_status == 'booked' %}
+                <span class="cycle-badge badge-red shadow-sm">
+                    <i class="bi bi-lock-fill me-1"></i> Rented
+                </span>
+                {% else %}
+                <span class="cycle-badge badge-yellow shadow-sm">{{ bike.category }}</span>
+                {% endif %}
+
+                <div class="card-img-wrapper"
+                    style="{% if bike.availability_status == 'booked' %}filter: grayscale(80%);{% endif %}">
+                    <img src="{{ bike.image_url }}"
+                        onerror="this.src='https://placehold.co/400x300/f8f9fa/00AEEF?text=Bicycle'"
+                        alt="{{ bike.name }}">
+                </div>
+
+                <div class="card-body p-4">
+                    <h5 class="card-title fw-bold mb-1">{{ bike.name }}</h5>
+                    <p class="text-muted small mb-3">{{ bike.category }} | 5'3" to 5'7"</p>
+
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <div>
+                            <span class="price-text"
+                                style="{% if bike.availability_status == 'booked' %}color: #6c757d;{% endif %}">
+                                ₹{{ bike.price_per_day | int }} <span class="small text-muted fw-normal">/day</span>
+                            </span>
+                        </div>
+
+                        {% if bike.availability_status == 'available' %}
+                        <a href="{{ url_for('customer.book_bike', bike_id=bike.id) }}"
+                            class="btn btn-outline-primary rounded-pill px-4 shadow-sm">
+                            Book Now
+                        </a>
+                        {% else %}
+                        <!-- Disabled button showing availability date -->
+                        <button class="btn btn-secondary btn-sm rounded-pill px-3" disabled
+                            title="Currently rented out">
+                            <i class="bi bi-calendar-event me-1"></i>
+                            Free {{ bike.available_from.strftime('%d %b') if bike.available_from else 'Soon' }}
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12 text-center py-5">
+            <div class="text-muted py-5">
+                <i class="bi bi-bicycle display-1 d-block mb-3 opacity-25"></i>
+                <h4>No bicycles found.</h4>
+                <p>Try adjusting your search or filters.</p>
+                <a href="{{ url_for('customer.profile') }}" class="btn btn-link">Clear Filters</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

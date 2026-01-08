@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container" style="margin-top: 40px; margin-bottom: 60px;">
+
+    <div style="text-align: center; margin-bottom: 40px;">
+        <h1 style="font-size: 2.5rem; margin-bottom: 10px;">
+            {% if current_category %}{{ current_category }}{% else %}All Products{% endif %}
+        </h1>
+        <p style="opacity: 0.7;">Browse our fresh collection</p>
+    </div>
+
+    <!-- Filter Bar -->
+    <div style="margin-bottom: 40px; display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;">
+        <a href="{{ url_for('customer.products') }}"
+            class="btn {{ 'btn-primary' if not current_category else 'btn-outline' }}">All</a>
+        {% for cat in categories %}
+        <a href="{{ url_for('customer.products', category=cat) }}"
+            class="btn {{ 'btn-primary' if current_category == cat else 'btn-outline' }}">
+            {{ cat }}
+        </a>
+        {% endfor %}
+    </div>
+
+    {% if products|length == 0 %}
+    <div class="text-center" style="padding: 50px;">
+        <div style="font-size: 4rem; margin-bottom: 20px;">😿</div>
+        <h3>No products found under this category.</h3>
+        <a href="{{ url_for('customer.products') }}" class="btn btn-primary mt-3">View All Stickers</a>
+    </div>
+    {% else %}
+
+    <!-- Sticker Grid -->
+    <div class="products-grid">
+        {% for product in products %}
+        <div class="sticker-card"
+            onclick="window.location.href='{{ url_for('customer.product_detail', product_id=product.id) }}'">
+            <div class="sticker-img-container">
+                <img src="{{ product.image_url }}" class="sticker-img" alt="{{ product.name }}">
+            </div>
+
+            <div class="sticker-details">
+                <h3 style="font-size: 1.1rem; margin: 0 0 5px;">{{ product.name }}</h3>
+                <div style="color: var(--hk-text); opacity: 0.6; font-size: 0.8rem; margin-bottom: 5px;">{{
+                    product.category }}</div>
+                <div class="price-tag">₹{{ product.price }}</div>
+            </div>
+
+            <!-- Optional Add Button (Hidden click area for cleaner look) -->
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
